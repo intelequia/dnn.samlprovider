@@ -11,7 +11,8 @@
 	<p class="Owner">
 		<b>Version 1.0.4</b>
 	</p>
-	<p>Fixed return URL losing query string parameters after login (only the first parameter was kept)<br /><br /></p>	
+	<p>Fixed return URL losing query string parameters after login (only the first parameter was kept)<br />
+	BouncyCastle.Crypto.dll from Portable.BouncyCastle 1.8.2 must be available in the DNN site's bin directory; it is not included in this installer.<br /><br /></p>
 	<p class="Owner">
 		<b>Version 1.0.3</b>
 	</p>
