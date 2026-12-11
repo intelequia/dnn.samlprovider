@@ -245,6 +245,38 @@ namespace DotNetNuke.Authentication.SAML
         {
             return Convert.ToBase64String(bytes);
         }
+        private const string RelayStateReturnUrlPrefix = "rur=";
+        // Prefixes used by previous versions (v1.0.1 "returnurl=", v1.0.2 "rurl="), kept for backward compatibility
+        private static readonly string[] RelayStateReturnUrlPrefixes = { RelayStateReturnUrlPrefix, "rurl=", "returnurl=" };
+
+        /// <summary>
+        /// Builds the URL-encoded RelayState value carrying the return URL. The return URL is encoded
+        /// on its own so its query string delimiters survive the IdP round trip.
+        /// </summary>
+        public static string BuildRelayState(string returnUrl)
+        {
+            return HttpUtility.UrlEncode(RelayStateReturnUrlPrefix + HttpUtility.UrlEncode(returnUrl));
+        }
+
+        /// <summary>
+        /// Extracts the return URL from a RelayState value received from the IdP, or null if not present.
+        /// Everything after the prefix is the return URL, so nested query string parameters are preserved.
+        /// </summary>
+        public static string GetReturnUrlFromRelayState(string relayState)
+        {
+            if (string.IsNullOrEmpty(relayState))
+            {
+                return null;
+            }
+            var prefix = RelayStateReturnUrlPrefixes.FirstOrDefault(p => relayState.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+            if (prefix == null)
+            {
+                return null;
+            }
+            var returnUrl = HttpUtility.UrlDecode(relayState.Substring(prefix.Length));
+            return string.IsNullOrEmpty(returnUrl) ? null : returnUrl;
+        }
+
         public static string GetFirstName(string displayName)
         {
             return displayName.Split(' ')

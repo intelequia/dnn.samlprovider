@@ -271,15 +271,10 @@ namespace DotNetNuke.Authentication.SAML
                             this.RedirectURL = config.RedirectURL;
                         }
                         var redirectUrl = this.RedirectURL;
-                        if (!string.IsNullOrEmpty(Request["RelayState"]))
+                        var relayStateReturnUrl = StaticHelper.GetReturnUrlFromRelayState(Request["RelayState"]);
+                        if (relayStateReturnUrl != null)
                         {
-                            var relayState = Request["RelayState"];
-                            var relayStateList = relayState.Split(new[] { '&' }, StringSplitOptions.RemoveEmptyEntries);
-                            var relayStateRet = relayStateList.FirstOrDefault(x => x.ToLowerInvariant().StartsWith("rur="));
-                            if (relayStateRet != null)
-                            {
-                                redirectUrl = HttpUtility.UrlDecode(relayStateRet.Substring(relayStateRet.IndexOf("rur=") + 4));
-                            }
+                            redirectUrl = relayStateReturnUrl;
                         }
 
                         // Clear the cookie
@@ -303,7 +298,7 @@ namespace DotNetNuke.Authentication.SAML
                     string relayState = "NA";
                     if (!string.IsNullOrEmpty(Request.QueryString["returnurl"]))
                     {
-                        relayState = HttpUtility.UrlEncode("rur=" + HttpUtility.UrlDecode(Request.QueryString["returnurl"]));
+                        relayState = StaticHelper.BuildRelayState(HttpUtility.UrlDecode(Request.QueryString["returnurl"]));
                     }
                     String convertedRequestXML = StaticHelper.Base64CompressUrlEncode(request);
                     if (!string.IsNullOrEmpty(config.OurCert) && !string.IsNullOrEmpty(config.OurCertKey))
